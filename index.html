@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق الاختبار الشامل</title>
+
+<style>
+body{font-family:Arial;margin:0;text-align:center;background:#f4f4f4;transition:.3s}
+.dark{background:#121212;color:#fff}
+.container{max-width:600px;margin:auto;padding:20px}
+button{width:90%;padding:12px;margin:8px;border:none;border-radius:10px;font-size:18px;cursor:pointer}
+.menu{background:#673ab7;color:#fff}
+.true{background:#4CAF50;color:#fff}
+.false{background:#f44336;color:#fff}
+.next{background:#2196F3;color:#fff}
+.toggle{background:#000;color:#fff}
+.progress{height:10px;background:#ccc;border-radius:10px;margin:10px}
+.bar{height:100%;width:0;background:#4CAF50;border-radius:10px}
+textarea{width:90%;height:100px;border-radius:10px;padding:10px}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎓 تطبيق الاختبار الذكي الكامل</h2>
+
+<div id="menu">
+<button class="menu" onclick="start('mid')">📘 أسئلة الميدترم</button>
+<button class="menu" onclick="start('all')">📊 اختبار شامل (50 سؤال)</button>
+<button class="menu" onclick="start('essay')">📝 أسئلة مقالي</button>
+</div>
+
+<div id="quiz" style="display:none">
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<h3 id="q"></h3>
+<div id="choices"></div>
+<textarea id="essay" style="display:none"></textarea>
+
+<button class="next" onclick="next()">التالي</button>
+
+<h3 id="result"></h3>
+
+<button class="toggle" onclick="mode()">🌙 الوضع</button>
+<button class="next" onclick="restart()">🔄 إعادة</button>
+
+</div>
+
+</div>
+
+<script>
+
+// ====== بنك الأسئلة ======
+let mid = [
+{q:"الحوار ينمي التفكير الناقد",a:true},
+{q:"التلقين يشجع الإبداع",a:false},
+{q:"التعليم انعكاس المجتمع",a:true},
+{q:"غياب الحوار يؤدي لغياب النقد",a:true},
+{q:"الخصومة تعني الكراهية",a:false}
+];
+
+let all = [
+...mid,
+{q:"التعليم البنكي يجعل الطالب مفكر",a:false},
+{q:"التلقين طريقة تسلطية",a:true},
+{q:"الحوار أساس الإبداع",a:true},
+{q:"المشكلة البحثية يجب أن تكون غامضة",a:false},
+{q:"العينة عشوائية لضمان الحياد",a:true},
+{q:"الحوار يعزز التعصب",a:false},
+{q:"انفتاح المجتمع ضرورة",a:true},
+{q:"التعليم لا يؤثر في المجتمع",a:false},
+{q:"غياب الحوار مرتبط بالعنف",a:true},
+{q:"التفكير النقدي غير مهم",a:false}
+];
+
+// ====== مقالي ======
+let essayQ = [
+{q:"ما أسباب فشل التعليم؟",m:"ضعف المعلم، المناهج الجامدة، غياب الحوار."},
+{q:"خصائص المواطنة؟",m:"معرفية - مهارية - وجدانية."},
+{q:"مهارات التفكير؟",m:"تحليل - تقييم - إبداع."},
+{q:"معوقات الإبداع؟",m:"التلقين - غياب الحوار."},
+{q:"أسس الحوار؟",m:"حرية - موضوعية - تسامح."}
+];
+
+let type="",i=0,score=0;
+
+// بدء
+function start(t){
+type=t;
+document.getElementById("menu").style.display="none";
+document.getElementById("quiz").style.display="block";
+shuffle();
+show();
+}
+
+// عرض
+function show(){
+let list=getList();
+document.getElementById("q").innerText=list[i].q;
+
+document.getElementById("choices").innerHTML="";
+document.getElementById("essay").style.display="none";
+
+if(type==="essay"){
+document.getElementById("essay").style.display="block";
+}else{
+document.getElementById("choices").innerHTML=
+`<button class="true" onclick="ans(true)">صح</button>
+<button class="false" onclick="ans(false)">خطأ</button>`;
+}
+
+update();
+}
+
+// إجابة
+function ans(v){
+if(v===getList()[i].a){
+score++;
+sound(true);
+}else{sound(false);}
+}
+
+// التالي
+function next(){
+if(type==="essay"){
+alert("الإجابة النموذجية:\n"+getList()[i].m);
+}
+
+i++;
+if(i<getList().length){
+show();
+}else{
+document.getElementById("q").innerText="انتهى الاختبار";
+document.getElementById("result").innerText="درجتك: "+score;
+}
+}
+
+// أدوات
+function getList(){
+if(type==="mid") return mid;
+if(type==="all") return all;
+return essayQ;
+}
+
+function update(){
+document.getElementById("bar").style.width=(i/getList().length*100)+"%";
+}
+
+function restart(){
+i=0;score=0;
+document.getElementById("result").innerText="";
+show();
+}
+
+function shuffle(){
+getList().sort(()=>Math.random()-0.5);
+}
+
+function mode(){
+document.body.classList.toggle("dark");
+}
+
+function sound(ok){
+new Audio(ok?
+"https://www.soundjay.com/buttons/sounds/button-3.mp3":
+"https://www.soundjay.com/buttons/sounds/button-10.mp3").play();
+}
+
+</script>
+
+</body>
+</html>
